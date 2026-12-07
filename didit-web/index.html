@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>BuhnRop Bank · Identity verification</title>
+  <style>
+    body { font: 1rem/1.5 system-ui, sans-serif; margin: 4rem auto; max-width: 32rem; padding: 0 1rem; color: #102b29; }
+    button { background: #184947; color: white; padding: .65rem 1rem; border: 0; border-radius: .35rem; cursor: pointer; }
+    a { color: #184947; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Verify your identity</h1>
+    <p>Use Didit’s sandbox sample data for BuhnRop Bank. Didit processes the information you submit to return a decision.</p>
+    <p id="status" role="status">After completing verification, return to the desktop app to check your status.</p>
+    <button id="open-sdk" type="button" hidden>Open verification</button>
+    <p><a id="hosted-link" rel="noreferrer" hidden>Continue on Didit</a></p>
+  </main>
+  <script>
+    const link = document.querySelector("#hosted-link");
+    try {
+      const query = new URLSearchParams(location.hash.slice(1));
+      const session = new URL(query.get("session"));
+      if (session.protocol !== "https:" ||
+          !(session.hostname === "didit.me" || session.hostname.endsWith(".didit.me"))) {
+        throw new Error("Invalid verification URL");
+      }
+      link.href = session.href;
+      link.hidden = false;
+      history.replaceState(null, "", location.pathname);
+    } catch {
+      document.querySelector("#status").textContent = "Open this page from the BuhnRop Bank desktop app.";
+    }
+  </script>
+  <!-- didit-sdk -->
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "buhnrop-didit-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:didit": "esbuild didit-web/verification.js --bundle --platform=browser --outfile=didit-web/sdk.bundle.js"
+  },
+  "devDependencies": {
+    "@didit-protocol/sdk-web": "^0.7.0",
+    "esbuild": "^0.28.2"
+  }
+}

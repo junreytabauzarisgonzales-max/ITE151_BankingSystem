@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.sqlite3*
+.env
+.env.local
+didit-workflow.local.json
+.didit-sandbox-key.dpapi
+node_modules/
+didit-web/sdk.bundle.js
