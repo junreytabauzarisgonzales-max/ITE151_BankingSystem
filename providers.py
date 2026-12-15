@@ -133,37 +133,38 @@ def authenticate_didit_event(raw, signature):
     return event
 
 
-def paymongo_request(path, data=None):
-    key = test_key("PAYMONGO_TEST_SECRET", "PayMongo")
+def xendit_request(path, data=None):
+    key = os.getenv("XENDIT_TEST_SECRET", "").strip()
+    if not key.startswith("xnd_development_"):
+        raise HTTPException(503, "Configure the Xendit Test Mode secret key.")
     auth = base64.b64encode(f"{key}:".encode()).decode()
-    result = request_json("PayMongo", "https://api.paymongo.com/" + path, {"Authorization": f"Basic {auth}"}, data)
-    resource = result.get("data")
-    if not isinstance(resource, dict) or not isinstance(resource.get("attributes"), dict):
-        raise HTTPException(502, "PayMongo returned an incomplete checkout.")
-    return resource
+    return request_json("Xendit", "https://api.xendit.co/sessions" + path, {"Authorization": f"Basic {auth}"}, data)
 
 
 def create_checkout(amount, reference):
-    return_url = os.getenv("PAYMONGO_RETURN_URL", f"http://127.0.0.1:{os.getenv('BANK_PORT', '8000')}/provider-return")
-    result = paymongo_request("v2/checkout_sessions", {"data": {"attributes": {
-        "line_items": [{"name": "Virtual balance deposit", "amount": amount, "currency": "PHP", "quantity": 1}],
-        "payment_method_types": [os.getenv("PAYMONGO_TEST_METHOD", "card")],
-        "reference_number": reference,
-        "success_url": return_url,
-        "cancel_url": return_url,
-    }}})
-    return result.get("id"), hosted_url(result["attributes"].get("checkout_url"), "PayMongo", "paymongo.com")
+    result = xendit_request("", {
+        "reference_id": reference,
+        "session_type": "PAY",
+        "mode": "PAYMENT_LINK",
+        "capture_method": "AUTOMATIC",
+        "currency": "PHP",
+        "country": "PH",
+        "amount": amount / 100,
+        "description": "BuhnRop Bank virtual balance deposit",
+    })
+    url = result.get("payment_link_url")
+    domain = "xendit.co" if urlsplit(url or "").hostname == "checkout-staging.xendit.co" else "dev.xen.to"
+    return result.get("payment_session_id"), hosted_url(url, "Xendit", domain)
 
 
 def checkout_paid(session_id, amount, reference):
-    result = paymongo_request("v1/checkout_sessions/" + quote(session_id, safe=""))
-    checkout = result["attributes"]
-    if result.get("id") != session_id or checkout.get("reference_number") != reference:
-        raise HTTPException(502, "PayMongo returned a mismatched checkout.")
-    return any(
-        payment.get("status") == "paid"
-        and payment.get("livemode") is False
-        and payment.get("currency") == "PHP"
-        and payment.get("amount") == amount
-        for payment in (entry.get("attributes", {}) for entry in checkout.get("payments") or [])
-    )
+    if not session_id.startswith("ps-"):
+        raise HTTPException(409, "This checkout belongs to the previous provider. Start a new Xendit deposit.")
+    result = xendit_request("/" + quote(session_id, safe=""))
+    if (result.get("payment_session_id") != session_id
+            or result.get("reference_id") != reference
+            or result.get("session_type") != "PAY"
+            or result.get("currency") != "PHP"
+            or result.get("amount") != amount / 100):
+        raise HTTPException(502, "Xendit returned a mismatched checkout.")
+    return result.get("status") == "COMPLETED"

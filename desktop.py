@@ -224,7 +224,7 @@ class BankWindow(tk.Tk):
             if result is not None:
                 if "url" in result:
                     webbrowser.open(result["url"])
-                    if messagebox.askyesno("PayMongo test checkout", "Finished in PayMongo? Check payment status now?", parent=self):
+                    if messagebox.askyesno("Xendit test checkout", "Finished in Xendit? Check payment status now?", parent=self):
                         self.refresh_deposit(path, result["id"], on_local)
                 elif on_local is None:
                     self.show_account()

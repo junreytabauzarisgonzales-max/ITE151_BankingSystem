@@ -53,7 +53,11 @@ try {
     $env:DIDIT_API_KEY = $key
     Remove-Item Env:BANK_LOCAL_TEST -ErrorAction SilentlyContinue
     $env:BANK_PORT = "$Port"
-    & $Python -m uvicorn server:app --host 127.0.0.1 --port $Port
+    $xenditConfig = @()
+    if (Test-Path -LiteralPath '.env.xendit') {
+        $xenditConfig = @('--env-file', '.env.xendit')
+    }
+    & $Python -m uvicorn server:app --host 127.0.0.1 --port $Port @xenditConfig
     if ($LASTEXITCODE -ne 0) {
         throw "Uvicorn exited with code $LASTEXITCODE."
     }

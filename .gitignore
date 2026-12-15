@@ -3,6 +3,7 @@ __pycache__/
 *.sqlite3*
 .env
 .env.local
+.env.xendit
 didit-workflow.local.json
 .didit-sandbox-key.dpapi
 node_modules/

@@ -240,7 +240,7 @@ def record_transaction(db, data, kind, sender, recipient):
 @app.post("/demo/deposits")
 def deposit(data: Deposit, user_id: User):
     if not providers.local_testing():
-        raise HTTPException(404, "Use PayMongo checkout.")
+        raise HTTPException(404, "Use Xendit checkout.")
     with database(write=True) as db:
         require_verified(db, user_id)
         if record_transaction(db, data, "deposit", None, user_id):
@@ -505,7 +505,7 @@ def start_checkout(data, user_id):
     if existing is None:
         session_id, url = providers.create_checkout(data.amount, data.request_id)
         if not isinstance(session_id, str) or not session_id:
-            raise HTTPException(502, "PayMongo did not return a checkout ID.")
+            raise HTTPException(502, "Xendit did not return a checkout ID.")
         with database(write=True) as db:
             db.execute(
                 "INSERT OR IGNORE INTO checkouts (id, user_id, provider_id, url, amount) VALUES (?, ?, ?, ?, ?)",

@@ -1,6 +1,6 @@
 # BuhnRop Bank
 
-A Windows desktop banking simulator with a Tkinter client, FastAPI backend, and transactional SQLite storage. The ledger, virtual cards, and ATM use simulated PHP. In provider mode, account opening uses the Didit sandbox API and deposits use PayMongo test checkout.
+A Windows desktop banking simulator with a Tkinter client, FastAPI backend, and transactional SQLite storage. The ledger, virtual cards, and ATM use simulated PHP. In provider mode, account opening uses the Didit sandbox API and deposits use Xendit test checkout.
 
 ## Set up on Windows
 
@@ -22,17 +22,17 @@ If your installation exposes `python` instead of `py`, substitute `python` for t
 
 ## Connect the provider test environments
 
-Use an authorized PayMongo test workspace and an authorized Didit sandbox application. An adult or organization that owns the workspaces can configure the credentials directly on the backend machine. Keep secrets out of chat and source control.
+Use an authorized Xendit test workspace and an authorized Didit sandbox application. An adult or organization that owns the workspaces can configure the credentials directly on the backend machine. Keep secrets out of chat and source control.
 
-- **PayMongo.** In the test workspace, obtain a test secret and enable a test checkout method. The app defaults to `card`. Set `PAYMONGO_TEST_METHOD` if your workspace uses another configured test method. If the workspace requires an HTTPS return URL, set `PAYMONGO_RETURN_URL` to your approved page.
+- **Xendit.** Generate a Test Mode secret with money-in Write permission. Set `XENDIT_TEST_SECRET` in the backend environment or in the ignored `.env.xendit` file.
 - **Didit.** Publish the configured **Basic KYC** workflow in the Sandbox application and obtain a sandbox key with session creation and read permissions. The workflow ID is defined in `providers.py` and goes in each create-session request. Use the provider’s sample data.
 
-After installing the dependencies, the workspace owner can start the provider backend with `./start-provider-backend.ps1`. It prompts for the Didit sandbox key once and saves it encrypted for the current Windows user. To rotate it, run `./start-provider-backend.ps1 -ReplaceDiditKey`. If your dependencies are installed in another interpreter, pass its path with `-Python`. The launcher inherits optional PayMongo and webhook settings from the calling terminal.
+After installing the dependencies, the workspace owner can start the provider backend with `./start-provider-backend.ps1`. It prompts for the Didit sandbox key once and saves it encrypted for the current Windows user. To rotate it, run `./start-provider-backend.ps1 -ReplaceDiditKey`. If your dependencies are installed in another interpreter, pass its path with `-Python`. The launcher inherits optional Xendit and webhook settings from the calling terminal.
 
 To start Uvicorn manually, set these variables in the same PowerShell session that starts it.
 
 ```powershell
-$env:PAYMONGO_TEST_SECRET = '<PayMongo test secret>'
+$env:XENDIT_TEST_SECRET = '<Xendit test secret>'
 $env:DIDIT_API_KEY = '<Didit sandbox key>'
 $env:DIDIT_WEBHOOK_SECRET = '<Didit webhook signing secret>'
 ```
